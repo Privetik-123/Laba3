@@ -21,6 +21,17 @@
   </fieldset>
 
   <fieldset>
+    <legend>Разбиение на {{ parts }} частей (Новое изображение)</legend>
+    <table>
+      <tr>
+        {% for chunk in chunk_names %}
+          <td><img src="/static/uploaded/{{ chunk }}" width="200"></td>
+        {% endfor %}
+      </tr>
+    </table>
+  </fieldset>
+
+  <fieldset>
     <legend>Распределение цветов (гистограммы)</legend>
     <table>
       <tr><th>Исходное</th><th>Новое</th></tr>

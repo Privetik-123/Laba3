@@ -72,10 +72,10 @@ def png_bytes():
     return buf.getvalue()
 
 
-def send(client, order="grb", resp="ok", data=None):
+def send(client, order="grb", resp="ok", data=None, parts=1):
     return client.post(
         "/image_form",
-        data={"order": order, "resp": resp},
+        data={"order": order, "resp": resp, "parts": parts},
         files={"files": ("a.png", png_bytes() if data is None else data, "image/png")},
     )
 
@@ -87,11 +87,16 @@ def test_form_page_opens(client):
 
 
 def test_full_flow_saves_files(client, tmp_path):
-    r = send(client, order="GRB ")  # заглавные буквы и пробел тоже должны работать
+    r = send(client, order="GRB ", parts=3)  # явно просим 3 части
     assert r.status_code == 200
-    assert len(list(tmp_path.glob("*.png"))) == 8  # 2 картинки + 6 графиков
+    assert len(list(tmp_path.glob("*.png"))) == 11  # 8 старых + 3 части
+
     new_file = next(tmp_path.glob("new_*.png"))
     assert tuple(Image.open(new_file).getpixel((0, 0))) == (10, 255, 20)
+
+    # Проверяем, что части действительно созданы
+    parts_files = list(tmp_path.glob("part_*.png"))
+    assert len(parts_files) == 3
 
 
 def test_wrong_captcha(client, tmp_path):
@@ -111,3 +116,21 @@ def test_not_an_image(client):
     r = send(client, data=b"not an image")
     assert r.status_code == 400
     assert "изображение" in r.text
+
+
+def test_split_image():
+    arr = np.zeros((10, 10, 3), dtype=np.uint8)
+    chunks = fastlab.split_image(arr, 3)
+    assert len(chunks) == 3
+    assert chunks[0].shape[0] == 3
+    assert chunks[1].shape[0] == 3
+    assert chunks[2].shape[0] == 4  # остаток должен уйти в последний кусок
+
+
+def test_split_image_invalid():
+    arr = np.zeros((10, 10, 3), dtype=np.uint8)
+    try:
+        fastlab.split_image(arr, 0)
+        assert False, "должно быть ValueError"
+    except ValueError:
+        pass

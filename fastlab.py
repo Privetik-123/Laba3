@@ -49,6 +49,26 @@ def reorder_channels(img: Image.Image, order: str) -> np.ndarray:
     return arr[..., new_idx]
 
 
+# -----------разбиение фото-----------------------
+def split_image(arr: np.ndarray, parts: int) -> list:
+    """Делит изображение (numpy array) на указанное количество частей по горизонтали.
+    Возвращает список массивов (частей)."""
+    if parts < 1:
+        raise ValueError("Количество частей должно быть больше нуля")
+    # Делим высоту (строки) на равные куски
+    h = arr.shape[0]
+    chunk_size = max(1, h // parts)
+    chunks = []
+
+    for i in range(parts):
+        start = i * chunk_size
+        # Для последнего куска забираем всё до конца, чтобы не потерять остатки пикселей
+        end = (i + 1) * chunk_size if i < parts - 1 else h
+        chunks.append(arr[start:end, ...])
+
+    return chunks
+
+
 # ---------- Графики ----------
 def figure_to_png(fig) -> io.BytesIO:
     """Превращает картинку matplotlib в PNG-байты (и освобождает память)."""
@@ -130,6 +150,7 @@ async def form_get(request: Request):
 async def form_post(
     request: Request,
     order: str = Form(...),
+    parts: int = Form(1),  # <--- НОВОЕ: количество частей
     resp: str = Form(""),
     files: UploadFile = File(...),
 ):
@@ -151,11 +172,23 @@ async def form_post(
         return render_form(request, str(e), 400)
 
     # 4. Сохраняем обе картинки (PNG — без потери качества)
-    name = uuid.uuid4().hex  # уникальный номер запроса, чтобы файлы не перемешались
+    name = uuid.uuid4().hex
     img.save(f"{UPLOAD_DIR}/orig_{name}.png")
     Image.fromarray(new_arr).save(f"{UPLOAD_DIR}/new_{name}.png")
 
-    # 5. Рисуем и сохраняем графики
+    # 5. НОВОЕ: Разбиваем новое изображение на части и сохраняем
+    try:
+        chunks = split_image(new_arr, parts)
+    except ValueError as e:
+        return render_form(request, str(e), 400)
+
+    chunk_names = []
+    for i, chunk in enumerate(chunks):
+        chunk_name = f"part_{i}_{name}.png"
+        Image.fromarray(chunk).save(f"{UPLOAD_DIR}/{chunk_name}")
+        chunk_names.append(chunk_name)
+
+    # 6. Рисуем и сохраняем графики
     orig_arr = np.array(img)
     figures = {
         "hist_orig": color_hist_figure(orig_arr, "Исходное — распределение цветов"),
@@ -173,7 +206,9 @@ async def form_post(
         with open(f"{UPLOAD_DIR}/{key}_{name}.png", "wb") as f:
             f.write(buf.getvalue())
 
-    # 6. Показываем страницу с результатом
+    # 7. Показываем страницу с результатом
     return templates.TemplateResponse(
-        request, "image.html", {"order": order, "name": name}
+        request,
+        "image.html",
+        {"order": order, "name": name, "chunk_names": chunk_names, "parts": parts},
     )

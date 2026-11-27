@@ -31,6 +31,11 @@
           <input name="files" type="file" accept="image/*" required>
         </label>
       </p>
+      <p>
+        <label>Разбить изображение на количество частей:<br>
+          <input name="parts" type="number" min="1" value="3" required>
+        </label>
+      </p>
       <input type="hidden" name="resp" value="">
       <div class="g-recaptcha"
            data-sitekey="{{ site_key }}"
