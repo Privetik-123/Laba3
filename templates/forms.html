@@ -14,6 +14,10 @@
 <body>
   <h1>Перестановка цветовых каналов r, g, b</h1>
 
+  {% if error %}
+  <p class="error">{{ error }}</p>
+  {% endif %}
+
   <fieldset>
     <legend>Параметры обработки</legend>
     <form action="/image_form" method="post" enctype="multipart/form-data">
