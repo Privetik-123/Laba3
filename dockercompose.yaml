@@ -1,0 +1,14 @@
+# Локальный запуск без деплоя:  docker compose up --build
+# Сайт откроется на http://localhost:8000
+services:
+  web:
+    build:
+      context: .
+      dockerfile: dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # Тестовые ключи reCAPTCHA от Google: работают на localhost
+      # и всегда пропускают проверку. Только для локальной проверки!
+      RECAPTCHA_SITE: "6LfTdh8uAAAAAPzAiPTmjYt4WBt8UlHVl3q4ZVah"
+      RECAPTCHA_SECRET: "6LfTdh8uAAAAADKa9dXlHIFsNAxue1BXsbwTtcmw"

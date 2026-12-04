@@ -14,6 +14,10 @@
 <body>
   <h1>Перестановка цветовых каналов r, g, b</h1>
 
+  {% if error %}
+  <p class="error">{{ error }}</p>
+  {% endif %}
+
   <fieldset>
     <legend>Параметры обработки</legend>
     <form action="/image_form" method="post" enctype="multipart/form-data">
@@ -25,6 +29,11 @@
       <p>
         <label>Изображение:<br>
           <input name="files" type="file" accept="image/*" required>
+        </label>
+      </p>
+      <p>
+        <label>Разбить изображение на количество частей:<br>
+          <input name="parts" type="number" min="1" value="3" required>
         </label>
       </p>
       <input type="hidden" name="resp" value="">

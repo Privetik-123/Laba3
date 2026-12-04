@@ -14,8 +14,19 @@
     <table>
       <tr><th>Исходное</th><th>Новое</th></tr>
       <tr>
-        <td><img src="/static/uploaded/orig_{{ name }}.jpg" width="300"></td>
-        <td><img src="/static/uploaded/new_{{ name }}.jpg"  width="300"></td>
+        <td><img src="/static/uploaded/orig_{{ name }}.png" width="300"></td>
+        <td><img src="/static/uploaded/new_{{ name }}.png"  width="300"></td>
+      </tr>
+    </table>
+  </fieldset>
+
+  <fieldset>
+    <legend>Разбиение на {{ parts }} частей (Новое изображение)</legend>
+    <table>
+      <tr>
+        {% for chunk in chunk_names %}
+          <td><img src="/static/uploaded/{{ chunk }}" width="200"></td>
+        {% endfor %}
       </tr>
     </table>
   </fieldset>

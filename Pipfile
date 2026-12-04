@@ -14,8 +14,11 @@ matplotlib = "*"
 python-multipart = "*"
 requests = "*"
 pytest = "*"
+httpx = "*"
 
 [dev-packages]
+httpx2 = "*"
+pytest = "*"
 
 [requires]
 python_version = "3.12"
